@@ -1,0 +1,31 @@
+{
+  "algorithm": "Algorithm 2: Rule Engine",
+  "training_timestamp": "2026-01-30T01:06:47.356138",
+  "total_graphs_analyzed": 21,
+  "total_findings": 28,
+  "findings_by_severity": {
+    "CRITICAL": 6,
+    "HIGH": 9,
+    "MEDIUM": 13,
+    "LOW": 0
+  },
+  "findings_by_category": {
+    "privilege_escalation": 9,
+    "credential_exposure": 6,
+    "denial_of_service": 11,
+    "supply_chain": 2
+  },
+  "rules_applied": 15,
+  "rule_categories": [
+    "privilege_escalation",
+    "information_disclosure",
+    "credential_exposure",
+    "denial_of_service",
+    "supply_chain"
+  ],
+  "output_paths": {
+    "json_models": "/home/israel/Desktop/ai assigment/iac-threat-scanner/ai-model/algorithm2_rule_engine/model/json",
+    "pkl_models": "/home/israel/Desktop/ai assigment/iac-threat-scanner/ai-model/algorithm2_rule_engine/model/pkl",
+    "images": "/home/israel/Desktop/ai assigment/iac-threat-scanner/ai-model/algorithm2_rule_engine/images"
+  }
+}

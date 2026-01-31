@@ -1,0 +1,17 @@
+{
+  "algorithm": "Algorithm 1: YAML Parser and Graph Constructor",
+  "training_timestamp": "2026-01-30T01:06:46.988747",
+  "datasets": {
+    "vulnerable": 368,
+    "secure": 39,
+    "testcase": 3
+  },
+  "total_files_processed": 410,
+  "total_nodes": 638,
+  "total_edges": 256,
+  "output_paths": {
+    "json_models": "/home/israel/Desktop/ai assigment/iac-threat-scanner/ai-model/algorithm1_yaml_parser_graph_constructor/model/json",
+    "pkl_models": "/home/israel/Desktop/ai assigment/iac-threat-scanner/ai-model/algorithm1_yaml_parser_graph_constructor/model/pkl",
+    "images": "/home/israel/Desktop/ai assigment/iac-threat-scanner/ai-model/algorithm1_yaml_parser_graph_constructor/images"
+  }
+}

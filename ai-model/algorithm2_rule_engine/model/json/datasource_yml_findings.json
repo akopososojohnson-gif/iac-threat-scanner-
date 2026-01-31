@@ -1,0 +1,26 @@
+{
+  "metadata": {
+    "filename": "datasource.yml",
+    "source": "secure",
+    "generated_at": "2026-01-30T01:06:47.001151"
+  },
+  "findings": [],
+  "statistics": {
+    "total_findings": 0,
+    "by_severity": {
+      "CRITICAL": 0,
+      "HIGH": 0,
+      "MEDIUM": 0,
+      "LOW": 0
+    },
+    "by_category": {},
+    "by_rule": {
+      "RULE-002": 7,
+      "RULE-008": 2,
+      "RULE-011": 7,
+      "RULE-012": 2,
+      "RULE-010": 1,
+      "RULE-013": 1
+    }
+  }
+}

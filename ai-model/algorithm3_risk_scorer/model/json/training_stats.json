@@ -1,0 +1,61 @@
+{
+  "algorithm": "Algorithm 3: Risk Scoring Heuristic",
+  "training_timestamp": "2026-01-30T01:09:22.572265",
+  "formula": "Risk_Score = (Base_Score * Exposure_Multiplier) + Sensitivity_Modifier",
+  "total_files_scored": 21,
+  "score_statistics": {
+    "mean": 1.37,
+    "std": 3.35,
+    "min": 0.0,
+    "max": 9.8
+  },
+  "severity_distribution": {
+    "CRITICAL": 3,
+    "HIGH": 0,
+    "MEDIUM": 0,
+    "LOW": 18
+  },
+  "calibration": {
+    "vulnerable_dataset": {
+      "mean_score": 0.72,
+      "min_score": 0.0,
+      "max_score": 9.3,
+      "target_range": ">= 7.0",
+      "calibrated": false
+    },
+    "secure_dataset": {
+      "mean_score": 3.88,
+      "min_score": 0.0,
+      "max_score": 9.8,
+      "target_range": "< 4.0",
+      "calibrated": true
+    },
+    "separation": {
+      "mean_difference": -3.16,
+      "target": ">= 3.0"
+    }
+  },
+  "base_scores": {
+    "privilege_escalation": 9.0,
+    "credential_exposure": 8.5,
+    "information_disclosure": 7.0,
+    "denial_of_service": 5.0,
+    "supply_chain": 6.0
+  },
+  "exposure_multipliers": {
+    "internet": 2.0,
+    "external": 1.5,
+    "internal": 1.0,
+    "none": 0.8
+  },
+  "sensitivity_modifiers": {
+    "high": 3.0,
+    "medium": 1.5,
+    "low": 0.0
+  },
+  "output_paths": {
+    "json_models": "/home/israel/Desktop/ai assigment/iac-threat-scanner/ai-model/algorithm3_risk_scorer/model/json",
+    "pkl_models": "/home/israel/Desktop/ai assigment/iac-threat-scanner/ai-model/algorithm3_risk_scorer/model/pkl",
+    "images": "/home/israel/Desktop/ai assigment/iac-threat-scanner/ai-model/algorithm3_risk_scorer/images"
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "metadata": {
+    "filename": "docker-compose.yml",
+    "source": "vulnerable",
+    "generated_at": "2026-01-30T01:06:46.998662"
+  },
+  "findings": [
+    {
+      "rule_id": "RULE-002",
+      "category": "privilege_escalation",
+      "title": "Container Running as Root User",
+      "description": "Service 'server' does not specify a non-root user",
+      "service_name": "server",
+      "severity": "HIGH",
+      "evidence": {
+        "user": "root",
+        "image": "vulhub/zabbix:3.0.3-server"
+      },
+      "remediation": "Add 'user: <non-root-uid>' to the service configuration",
+      "cwe_id": "CWE-250",
+      "confidence": 1.0
+    },
+    {
+      "rule_id": "RULE-002",
+      "category": "privilege_escalation",
+      "title": "Container Running as Root User",
+      "description": "Service 'agent' does not specify a non-root user",
+      "service_name": "agent",
+      "severity": "HIGH",
+      "evidence": {
+        "user": "root",
+        "image": "vulhub/zabbix:3.0.3-server"
+      },
+      "remediation": "Add 'user: <non-root-uid>' to the service configuration",
+      "cwe_id": "CWE-250",
+      "confidence": 1.0
+    },
+    {
+      "rule_id": "RULE-002",
+      "category": "privilege_escalation",
+      "title": "Container Running as Root User",
+      "description": "Service 'mysql' does not specify a non-root user",
+      "service_name": "mysql",
+      "severity": "HIGH",
+      "evidence": {
+        "user": "root",
+        "image": "mysql:5"
+      },
+      "remediation": "Add 'user: <non-root-uid>' to the service configuration",
+      "cwe_id": "CWE-250",
+      "confidence": 1.0
+    },
+    {
+      "rule_id": "RULE-002",
+      "category": "privilege_escalation",
+      "title": "Container Running as Root User",
+      "description": "Service 'web' does not specify a non-root user",
+      "service_name": "web",
+      "severity": "HIGH",
+      "evidence": {
+        "user": "root",
+        "image": "vulhub/zabbix:3.0.3-web"
+      },
+      "remediation": "Add 'user: <non-root-uid>' to the service configuration",
+      "cwe_id": "CWE-250",
+      "confidence": 1.0
+    },
+    {
+      "rule_id": "RULE-008",
+      "category": "credential_exposure",
+      "title": "Hardcoded Credential in Environment",
+      "description": "Service 'mysql' has hardcoded value for MYSQL_ROOT_PASSWORD",
+      "service_name": "mysql",
+      "severity": "CRITICAL",
+      "evidence": {
+        "env_var": "MYSQL_ROOT_PASSWORD",
+        "value_preview": "root..."
+      },
+      "remediation": "Use Docker secrets or environment file with ${VAR} syntax",
+      "cwe_id": "CWE-798",
+      "confidence": 1.0
+    },
+    {
+      "rule_id": "RULE-011",
+      "category": "denial_of_service",
+      "title": "No Resource Limits Defined",
+      "description": "Service 'server' has no CPU/memory limits, allowing resource exhaustion",
+      "service_name": "server",
+      "severity": "MEDIUM",
+      "evidence": {
+        "has_resource_limits": false
+      },
+      "remediation": "Add deploy.resources.limits (cpu, memory) to the service",
+      "cwe_id": "CWE-770",
+      "confidence": 1.0
+    },
+    {
+      "rule_id": "RULE-011",
+      "category": "denial_of_service",
+      "title": "No Resource Limits Defined",
+      "description": "Service 'agent' has no CPU/memory limits, allowing resource exhaustion",
+      "service_name": "agent",
+      "severity": "MEDIUM",
+      "evidence": {
+        "has_resource_limits": false
+      },
+      "remediation": "Add deploy.resources.limits (cpu, memory) to the service",
+      "cwe_id": "CWE-770",
+      "confidence": 1.0
+    },
+    {
+      "rule_id": "RULE-011",
+      "category": "denial_of_service",
+      "title": "No Resource Limits Defined",
+      "description": "Service 'mysql' has no CPU/memory limits, allowing resource exhaustion",
+      "service_name": "mysql",
+      "severity": "MEDIUM",
+      "evidence": {
+        "has_resource_limits": false
+      },
+      "remediation": "Add deploy.resources.limits (cpu, memory) to the service",
+      "cwe_id": "CWE-770",
+      "confidence": 1.0
+    },
+    {
+      "rule_id": "RULE-011",
+      "category": "denial_of_service",
+      "title": "No Resource Limits Defined",
+      "description": "Service 'web' has no CPU/memory limits, allowing resource exhaustion",
+      "service_name": "web",
+      "severity": "MEDIUM",
+      "evidence": {
+        "has_resource_limits": false
+      },
+      "remediation": "Add deploy.resources.limits (cpu, memory) to the service",
+      "cwe_id": "CWE-770",
+      "confidence": 1.0
+    },
+    {
+      "rule_id": "RULE-012",
+      "category": "denial_of_service",
+      "title": "Management Interface Exposed (Port 8080)",
+      "description": "Service 'web' exposes management port 8080",
+      "service_name": "web",
+      "severity": "MEDIUM",
+      "evidence": {
+        "port": 8080
+      },
+      "remediation": "Restrict management interfaces to internal network or VPN only",
+      "cwe_id": "CWE-419",
+      "confidence": 1.0
+    }
+  ],
+  "statistics": {
+    "total_findings": 10,
+    "by_severity": {
+      "CRITICAL": 1,
+      "HIGH": 4,
+      "MEDIUM": 5,
+      "LOW": 0
+    },
+    "by_category": {
+      "privilege_escalation": 4,
+      "credential_exposure": 1,
+      "denial_of_service": 5
+    },
+    "by_rule": {
+      "RULE-002": 4,
+      "RULE-008": 1,
+      "RULE-011": 4,
+      "RULE-012": 1
+    }
+  }
+}

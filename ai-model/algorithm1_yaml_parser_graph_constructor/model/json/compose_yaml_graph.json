@@ -1,0 +1,80 @@
+{
+  "metadata": {
+    "filename": "compose.yaml",
+    "source": "secure",
+    "generated_at": "2026-01-30T01:06:46.581422"
+  },
+  "nodes": [
+    {
+      "id": "db",
+      "type": "service",
+      "name": "db",
+      "image": "mariadb:10.6.4-focal",
+      "exposed": false,
+      "exposure_level": "none",
+      "privileged": false,
+      "user": "root",
+      "sensitivity": "medium",
+      "ports": [],
+      "volumes": [
+        "db_data:/var/lib/mysql"
+      ],
+      "environment": {
+        "MYSQL_ROOT_PASSWORD": "somewordpress",
+        "MYSQL_DATABASE": "wordpress",
+        "MYSQL_USER": "wordpress",
+        "MYSQL_PASSWORD": "wordpress"
+      },
+      "networks": [],
+      "capabilities": [],
+      "has_resource_limits": false
+    },
+    {
+      "id": "wordpress",
+      "type": "service",
+      "name": "wordpress",
+      "image": "wordpress:latest",
+      "exposed": true,
+      "exposure_level": "internet",
+      "privileged": false,
+      "user": "root",
+      "sensitivity": "low",
+      "ports": [
+        "80:80"
+      ],
+      "volumes": [],
+      "environment": {
+        "WORDPRESS_DB_HOST": "db",
+        "WORDPRESS_DB_USER": "wordpress",
+        "WORDPRESS_DB_PASSWORD": "wordpress",
+        "WORDPRESS_DB_NAME": "wordpress"
+      },
+      "networks": [],
+      "capabilities": [],
+      "has_resource_limits": false
+    },
+    {
+      "id": "db_data",
+      "type": "volume"
+    }
+  ],
+  "edges": [
+    {
+      "source": "db",
+      "target": "db_data",
+      "relation": "mounts",
+      "read_only": false
+    }
+  ],
+  "statistics": {
+    "total_nodes": 3,
+    "total_edges": 1,
+    "services": 2,
+    "networks": 0,
+    "volumes": 1,
+    "exposed_services": 1,
+    "privileged_services": 0,
+    "high_sensitivity_services": 0,
+    "trust_boundaries": 0
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "metadata": {
+    "filename": "application.yml",
+    "source": "vulnerable",
+    "generated_at": "2026-01-30T01:06:47.000303"
+  },
+  "findings": [],
+  "statistics": {
+    "total_findings": 0,
+    "by_severity": {
+      "CRITICAL": 0,
+      "HIGH": 0,
+      "MEDIUM": 0,
+      "LOW": 0
+    },
+    "by_category": {},
+    "by_rule": {
+      "RULE-002": 4,
+      "RULE-008": 1,
+      "RULE-011": 4,
+      "RULE-012": 1
+    }
+  }
+}

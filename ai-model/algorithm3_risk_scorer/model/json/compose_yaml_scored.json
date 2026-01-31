@@ -1,0 +1,171 @@
+{
+  "metadata": {
+    "filename": "compose.yaml",
+    "source": "secure",
+    "generated_at": "2026-01-30T01:09:22.103626"
+  },
+  "overall_risk": {
+    "score": 9.8,
+    "severity": "CRITICAL"
+  },
+  "findings": [
+    {
+      "rule_id": "RULE-002",
+      "category": "privilege_escalation",
+      "title": "Container Running as Root User",
+      "description": "Service 'db' does not specify a non-root user",
+      "service_name": "db",
+      "severity": "CRITICAL",
+      "cvss_score": 9.0,
+      "scoring_breakdown": {
+        "base_score": 9.0,
+        "exposure_multiplier": 1.0,
+        "sensitivity_modifier": 0.0
+      },
+      "evidence": {
+        "user": "root",
+        "image": "mariadb:10.6.4-focal"
+      },
+      "remediation": "Add 'user: <non-root-uid>' to the service configuration",
+      "cwe_id": "CWE-250"
+    },
+    {
+      "rule_id": "RULE-002",
+      "category": "privilege_escalation",
+      "title": "Container Running as Root User",
+      "description": "Service 'wordpress' does not specify a non-root user",
+      "service_name": "wordpress",
+      "severity": "CRITICAL",
+      "cvss_score": 9.0,
+      "scoring_breakdown": {
+        "base_score": 9.0,
+        "exposure_multiplier": 1.0,
+        "sensitivity_modifier": 0.0
+      },
+      "evidence": {
+        "user": "root",
+        "image": "wordpress:latest"
+      },
+      "remediation": "Add 'user: <non-root-uid>' to the service configuration",
+      "cwe_id": "CWE-250"
+    },
+    {
+      "rule_id": "RULE-008",
+      "category": "credential_exposure",
+      "title": "Hardcoded Credential in Environment",
+      "description": "Service 'db' has hardcoded value for MYSQL_ROOT_PASSWORD",
+      "service_name": "db",
+      "severity": "CRITICAL",
+      "cvss_score": 10.0,
+      "scoring_breakdown": {
+        "base_score": 8.5,
+        "exposure_multiplier": 1.0,
+        "sensitivity_modifier": 3.0
+      },
+      "evidence": {
+        "env_var": "MYSQL_ROOT_PASSWORD",
+        "value_preview": "somewordpr..."
+      },
+      "remediation": "Use Docker secrets or environment file with ${VAR} syntax",
+      "cwe_id": "CWE-798"
+    },
+    {
+      "rule_id": "RULE-008",
+      "category": "credential_exposure",
+      "title": "Hardcoded Credential in Environment",
+      "description": "Service 'db' has hardcoded value for MYSQL_PASSWORD",
+      "service_name": "db",
+      "severity": "CRITICAL",
+      "cvss_score": 10.0,
+      "scoring_breakdown": {
+        "base_score": 8.5,
+        "exposure_multiplier": 1.0,
+        "sensitivity_modifier": 3.0
+      },
+      "evidence": {
+        "env_var": "MYSQL_PASSWORD",
+        "value_preview": "wordpress..."
+      },
+      "remediation": "Use Docker secrets or environment file with ${VAR} syntax",
+      "cwe_id": "CWE-798"
+    },
+    {
+      "rule_id": "RULE-008",
+      "category": "credential_exposure",
+      "title": "Hardcoded Credential in Environment",
+      "description": "Service 'wordpress' has hardcoded value for WORDPRESS_DB_PASSWORD",
+      "service_name": "wordpress",
+      "severity": "CRITICAL",
+      "cvss_score": 10.0,
+      "scoring_breakdown": {
+        "base_score": 8.5,
+        "exposure_multiplier": 1.0,
+        "sensitivity_modifier": 3.0
+      },
+      "evidence": {
+        "env_var": "WORDPRESS_DB_PASSWORD",
+        "value_preview": "wordpress..."
+      },
+      "remediation": "Use Docker secrets or environment file with ${VAR} syntax",
+      "cwe_id": "CWE-798"
+    },
+    {
+      "rule_id": "RULE-011",
+      "category": "denial_of_service",
+      "title": "No Resource Limits Defined",
+      "description": "Service 'db' has no CPU/memory limits, allowing resource exhaustion",
+      "service_name": "db",
+      "severity": "MEDIUM",
+      "cvss_score": 5.0,
+      "scoring_breakdown": {
+        "base_score": 5.0,
+        "exposure_multiplier": 1.0,
+        "sensitivity_modifier": 0.0
+      },
+      "evidence": {
+        "has_resource_limits": false
+      },
+      "remediation": "Add deploy.resources.limits (cpu, memory) to the service",
+      "cwe_id": "CWE-770"
+    },
+    {
+      "rule_id": "RULE-011",
+      "category": "denial_of_service",
+      "title": "No Resource Limits Defined",
+      "description": "Service 'wordpress' has no CPU/memory limits, allowing resource exhaustion",
+      "service_name": "wordpress",
+      "severity": "MEDIUM",
+      "cvss_score": 5.0,
+      "scoring_breakdown": {
+        "base_score": 5.0,
+        "exposure_multiplier": 1.0,
+        "sensitivity_modifier": 0.0
+      },
+      "evidence": {
+        "has_resource_limits": false
+      },
+      "remediation": "Add deploy.resources.limits (cpu, memory) to the service",
+      "cwe_id": "CWE-770"
+    },
+    {
+      "rule_id": "RULE-013",
+      "category": "supply_chain",
+      "title": "Non-deterministic Image Tag (latest)",
+      "description": "Service 'wordpress' uses image 'wordpress:latest' without specific version tag",
+      "service_name": "wordpress",
+      "severity": "MEDIUM",
+      "cvss_score": 6.0,
+      "scoring_breakdown": {
+        "base_score": 6.0,
+        "exposure_multiplier": 1.0,
+        "sensitivity_modifier": 0.0
+      },
+      "evidence": {
+        "image": "wordpress:latest"
+      },
+      "remediation": "Use specific version tag (e.g., node:18.17.0 instead of node:latest)",
+      "cwe_id": "CWE-1104"
+    }
+  ],
+  "calibration": {}
+}

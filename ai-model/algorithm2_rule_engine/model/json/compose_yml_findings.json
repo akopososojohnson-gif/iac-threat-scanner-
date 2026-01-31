@@ -1,0 +1,177 @@
+{
+  "metadata": {
+    "filename": "compose.yml",
+    "source": "secure",
+    "generated_at": "2026-01-30T01:06:47.000622"
+  },
+  "findings": [
+    {
+      "rule_id": "RULE-002",
+      "category": "privilege_escalation",
+      "title": "Container Running as Root User",
+      "description": "Service 'frontend' does not specify a non-root user",
+      "service_name": "frontend",
+      "severity": "HIGH",
+      "evidence": {
+        "user": "root",
+        "image": "nginx:alpine"
+      },
+      "remediation": "Add 'user: <non-root-uid>' to the service configuration",
+      "cwe_id": "CWE-250",
+      "confidence": 1.0
+    },
+    {
+      "rule_id": "RULE-002",
+      "category": "privilege_escalation",
+      "title": "Container Running as Root User",
+      "description": "Service 'backend' does not specify a non-root user",
+      "service_name": "backend",
+      "severity": "HIGH",
+      "evidence": {
+        "user": "root",
+        "image": "demo-microservice"
+      },
+      "remediation": "Add 'user: <non-root-uid>' to the service configuration",
+      "cwe_id": "CWE-250",
+      "confidence": 1.0
+    },
+    {
+      "rule_id": "RULE-002",
+      "category": "privilege_escalation",
+      "title": "Container Running as Root User",
+      "description": "Service 'db' does not specify a non-root user",
+      "service_name": "db",
+      "severity": "HIGH",
+      "evidence": {
+        "user": "root",
+        "image": "mariadb:10.9"
+      },
+      "remediation": "Add 'user: <non-root-uid>' to the service configuration",
+      "cwe_id": "CWE-250",
+      "confidence": 1.0
+    },
+    {
+      "rule_id": "RULE-008",
+      "category": "credential_exposure",
+      "title": "Hardcoded Credential in Environment",
+      "description": "Service 'db' has hardcoded value for MYSQL_ROOT_PASSWORD",
+      "service_name": "db",
+      "severity": "CRITICAL",
+      "evidence": {
+        "env_var": "MYSQL_ROOT_PASSWORD",
+        "value_preview": "whalehello..."
+      },
+      "remediation": "Use Docker secrets or environment file with ${VAR} syntax",
+      "cwe_id": "CWE-798",
+      "confidence": 1.0
+    },
+    {
+      "rule_id": "RULE-010",
+      "category": "credential_exposure",
+      "title": "Database Connection String with Credentials",
+      "description": "Service 'backend' has connection string with embedded credentials",
+      "service_name": "backend",
+      "severity": "CRITICAL",
+      "evidence": {
+        "env_var": "DATABASE_URL",
+        "connection_type": "database"
+      },
+      "remediation": "Use connection string without password, provide via secrets instead",
+      "cwe_id": "CWE-798",
+      "confidence": 1.0
+    },
+    {
+      "rule_id": "RULE-011",
+      "category": "denial_of_service",
+      "title": "No Resource Limits Defined",
+      "description": "Service 'frontend' has no CPU/memory limits, allowing resource exhaustion",
+      "service_name": "frontend",
+      "severity": "MEDIUM",
+      "evidence": {
+        "has_resource_limits": false
+      },
+      "remediation": "Add deploy.resources.limits (cpu, memory) to the service",
+      "cwe_id": "CWE-770",
+      "confidence": 1.0
+    },
+    {
+      "rule_id": "RULE-011",
+      "category": "denial_of_service",
+      "title": "No Resource Limits Defined",
+      "description": "Service 'backend' has no CPU/memory limits, allowing resource exhaustion",
+      "service_name": "backend",
+      "severity": "MEDIUM",
+      "evidence": {
+        "has_resource_limits": false
+      },
+      "remediation": "Add deploy.resources.limits (cpu, memory) to the service",
+      "cwe_id": "CWE-770",
+      "confidence": 1.0
+    },
+    {
+      "rule_id": "RULE-011",
+      "category": "denial_of_service",
+      "title": "No Resource Limits Defined",
+      "description": "Service 'db' has no CPU/memory limits, allowing resource exhaustion",
+      "service_name": "db",
+      "severity": "MEDIUM",
+      "evidence": {
+        "has_resource_limits": false
+      },
+      "remediation": "Add deploy.resources.limits (cpu, memory) to the service",
+      "cwe_id": "CWE-770",
+      "confidence": 1.0
+    },
+    {
+      "rule_id": "RULE-012",
+      "category": "denial_of_service",
+      "title": "Management Interface Exposed (Port 8080)",
+      "description": "Service 'backend' exposes management port 8080",
+      "service_name": "backend",
+      "severity": "MEDIUM",
+      "evidence": {
+        "port": 8080
+      },
+      "remediation": "Restrict management interfaces to internal network or VPN only",
+      "cwe_id": "CWE-419",
+      "confidence": 1.0
+    },
+    {
+      "rule_id": "RULE-013",
+      "category": "supply_chain",
+      "title": "Non-deterministic Image Tag (latest)",
+      "description": "Service 'backend' uses image 'demo-microservice' without specific version tag",
+      "service_name": "backend",
+      "severity": "MEDIUM",
+      "evidence": {
+        "image": "demo-microservice"
+      },
+      "remediation": "Use specific version tag (e.g., node:18.17.0 instead of node:latest)",
+      "cwe_id": "CWE-1104",
+      "confidence": 1.0
+    }
+  ],
+  "statistics": {
+    "total_findings": 10,
+    "by_severity": {
+      "CRITICAL": 2,
+      "HIGH": 3,
+      "MEDIUM": 5,
+      "LOW": 0
+    },
+    "by_category": {
+      "privilege_escalation": 3,
+      "credential_exposure": 2,
+      "denial_of_service": 4,
+      "supply_chain": 1
+    },
+    "by_rule": {
+      "RULE-002": 7,
+      "RULE-008": 2,
+      "RULE-011": 7,
+      "RULE-012": 2,
+      "RULE-010": 1,
+      "RULE-013": 1
+    }
+  }
+}

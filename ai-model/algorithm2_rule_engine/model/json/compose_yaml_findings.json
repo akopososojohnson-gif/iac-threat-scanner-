@@ -1,0 +1,149 @@
+{
+  "metadata": {
+    "filename": "compose.yaml",
+    "source": "secure",
+    "generated_at": "2026-01-30T01:06:47.001814"
+  },
+  "findings": [
+    {
+      "rule_id": "RULE-002",
+      "category": "privilege_escalation",
+      "title": "Container Running as Root User",
+      "description": "Service 'db' does not specify a non-root user",
+      "service_name": "db",
+      "severity": "HIGH",
+      "evidence": {
+        "user": "root",
+        "image": "mariadb:10.6.4-focal"
+      },
+      "remediation": "Add 'user: <non-root-uid>' to the service configuration",
+      "cwe_id": "CWE-250",
+      "confidence": 1.0
+    },
+    {
+      "rule_id": "RULE-002",
+      "category": "privilege_escalation",
+      "title": "Container Running as Root User",
+      "description": "Service 'wordpress' does not specify a non-root user",
+      "service_name": "wordpress",
+      "severity": "HIGH",
+      "evidence": {
+        "user": "root",
+        "image": "wordpress:latest"
+      },
+      "remediation": "Add 'user: <non-root-uid>' to the service configuration",
+      "cwe_id": "CWE-250",
+      "confidence": 1.0
+    },
+    {
+      "rule_id": "RULE-008",
+      "category": "credential_exposure",
+      "title": "Hardcoded Credential in Environment",
+      "description": "Service 'db' has hardcoded value for MYSQL_ROOT_PASSWORD",
+      "service_name": "db",
+      "severity": "CRITICAL",
+      "evidence": {
+        "env_var": "MYSQL_ROOT_PASSWORD",
+        "value_preview": "somewordpr..."
+      },
+      "remediation": "Use Docker secrets or environment file with ${VAR} syntax",
+      "cwe_id": "CWE-798",
+      "confidence": 1.0
+    },
+    {
+      "rule_id": "RULE-008",
+      "category": "credential_exposure",
+      "title": "Hardcoded Credential in Environment",
+      "description": "Service 'db' has hardcoded value for MYSQL_PASSWORD",
+      "service_name": "db",
+      "severity": "CRITICAL",
+      "evidence": {
+        "env_var": "MYSQL_PASSWORD",
+        "value_preview": "wordpress..."
+      },
+      "remediation": "Use Docker secrets or environment file with ${VAR} syntax",
+      "cwe_id": "CWE-798",
+      "confidence": 1.0
+    },
+    {
+      "rule_id": "RULE-008",
+      "category": "credential_exposure",
+      "title": "Hardcoded Credential in Environment",
+      "description": "Service 'wordpress' has hardcoded value for WORDPRESS_DB_PASSWORD",
+      "service_name": "wordpress",
+      "severity": "CRITICAL",
+      "evidence": {
+        "env_var": "WORDPRESS_DB_PASSWORD",
+        "value_preview": "wordpress..."
+      },
+      "remediation": "Use Docker secrets or environment file with ${VAR} syntax",
+      "cwe_id": "CWE-798",
+      "confidence": 1.0
+    },
+    {
+      "rule_id": "RULE-011",
+      "category": "denial_of_service",
+      "title": "No Resource Limits Defined",
+      "description": "Service 'db' has no CPU/memory limits, allowing resource exhaustion",
+      "service_name": "db",
+      "severity": "MEDIUM",
+      "evidence": {
+        "has_resource_limits": false
+      },
+      "remediation": "Add deploy.resources.limits (cpu, memory) to the service",
+      "cwe_id": "CWE-770",
+      "confidence": 1.0
+    },
+    {
+      "rule_id": "RULE-011",
+      "category": "denial_of_service",
+      "title": "No Resource Limits Defined",
+      "description": "Service 'wordpress' has no CPU/memory limits, allowing resource exhaustion",
+      "service_name": "wordpress",
+      "severity": "MEDIUM",
+      "evidence": {
+        "has_resource_limits": false
+      },
+      "remediation": "Add deploy.resources.limits (cpu, memory) to the service",
+      "cwe_id": "CWE-770",
+      "confidence": 1.0
+    },
+    {
+      "rule_id": "RULE-013",
+      "category": "supply_chain",
+      "title": "Non-deterministic Image Tag (latest)",
+      "description": "Service 'wordpress' uses image 'wordpress:latest' without specific version tag",
+      "service_name": "wordpress",
+      "severity": "MEDIUM",
+      "evidence": {
+        "image": "wordpress:latest"
+      },
+      "remediation": "Use specific version tag (e.g., node:18.17.0 instead of node:latest)",
+      "cwe_id": "CWE-1104",
+      "confidence": 1.0
+    }
+  ],
+  "statistics": {
+    "total_findings": 8,
+    "by_severity": {
+      "CRITICAL": 3,
+      "HIGH": 2,
+      "MEDIUM": 3,
+      "LOW": 0
+    },
+    "by_category": {
+      "privilege_escalation": 2,
+      "credential_exposure": 3,
+      "denial_of_service": 2,
+      "supply_chain": 1
+    },
+    "by_rule": {
+      "RULE-002": 9,
+      "RULE-008": 5,
+      "RULE-011": 9,
+      "RULE-012": 2,
+      "RULE-010": 1,
+      "RULE-013": 2
+    }
+  }
+}

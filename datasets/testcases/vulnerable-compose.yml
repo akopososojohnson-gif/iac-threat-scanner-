@@ -1,0 +1,59 @@
+# Vulnerable Docker Compose - HIGH RISK
+# This file contains multiple security issues for testing
+
+version: '3.8'
+
+services:
+  web:
+    image: node:latest
+    ports:
+      - "80:3000"
+    environment:
+      - NODE_ENV=development
+      - DEBUG=1
+      - DB_PASSWORD=supersecret123
+      - API_KEY=ak_live_51H7x8J2K3L4M5N6O7P8Q9R0S1T2U3V4W5X6Y7Z8
+      - AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE
+      - AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+    volumes:
+      - .:/app
+      - /var/run/docker.sock:/var/run/docker.sock
+    privileged: true
+    user: root
+    
+  database:
+    image: mysql:5.7
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=rootpass123
+      - MYSQL_DATABASE=myapp
+      - MYSQL_USER=admin
+      - MYSQL_PASSWORD=admin123
+    cap_add:
+      - ALL
+    
+  redis:
+    image: redis
+    ports:
+      - "6379:6379"
+    
+  admin:
+    image: phpmyadmin/phpmyadmin
+    ports:
+      - "8080:80"
+    environment:
+      - PMA_HOST=database
+      - PMA_USER=root
+      - PMA_PASSWORD=rootpass123
+      
+  backend:
+    image: python:2.7
+    ports:
+      - "5000:5000"
+    environment:
+      - DATABASE_URL=mysql://root:rootpass123@database:3306/myapp
+      - SECRET_KEY=super_secret_key_12345
+    volumes:
+      - /etc/shadow:/etc/shadow:ro
+      - .env:/app/.env

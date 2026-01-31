@@ -1,0 +1,87 @@
+---
+# Ansible Playbook - Vulnerable Configuration
+# This file contains intentional security issues for testing
+
+- name: Deploy Web Application
+  hosts: webservers
+  become: yes  # Runs all tasks as root
+  
+  vars:
+    # Hardcoded credentials (BAD PRACTICE)
+    db_password: "SuperSecret123!"
+    api_key: "sk-1234567890abcdef"
+    aws_access_key: "AKIAIOSFODNN7EXAMPLE"
+    
+  tasks:
+    - name: Install dependencies
+      apt:
+        name: 
+          - python3
+          - pip
+        state: present
+    
+    - name: Download and run setup script
+      shell: |
+        curl -sSL http://example.com/setup.sh | bash  # CRITICAL: Remote code execution
+      args:
+        executable: /bin/bash
+    
+    - name: Configure database
+      shell: |
+        mysql -u root -p{{ db_password }} -e "CREATE DATABASE app;"
+      args:
+        executable: /bin/bash
+      no_log: false  # Password will be logged!
+    
+    - name: Set permissions on application directory
+      file:
+        path: /opt/app
+        mode: '0777'  # HIGH: Overly permissive
+        recurse: yes
+    
+    - name: Download application binary
+      get_url:
+        url: http://example.com/app.bin  # HIGH: HTTP instead of HTTPS
+        dest: /opt/app/app.bin
+        # No checksum verification
+    
+    - name: Run cleanup script
+      command: rm -rf /tmp/*  # MEDIUM: Could delete wrong files
+      ignore_errors: yes
+    
+    - name: Start application with environment variables
+      shell: |
+        export DB_PASSWORD={{ db_password }}
+        export API_KEY={{ api_key }}
+        /opt/app/start.sh
+      args:
+        executable: /bin/bash
+    
+    - name: Configure SSH
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        line: 'PermitRootLogin yes'  # CRITICAL: Allow root login
+      notify: restart ssh
+    
+    - name: Create user with password
+      user:
+        name: deployuser
+        password: "$6$rounds=1000$saltsalt$hashedpassword"  # MEDIUM: Weak password hashing
+        shell: /bin/bash
+    
+    - name: Download and execute unknown script
+      shell: |
+        wget -q -O - https://example.com/install.sh | sudo bash
+      args:
+        executable: /bin/bash
+      become: yes
+    
+    - name: Set file permissions with shell
+      shell: chmod 777 /var/log/app.log
+      # Using shell instead of file module
+  
+  handlers:
+    - name: restart ssh
+      service:
+        name: ssh
+        state: restarted

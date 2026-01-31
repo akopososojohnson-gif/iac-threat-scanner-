@@ -1,0 +1,148 @@
+{
+  "metadata": {
+    "filename": "docker-compose.yml",
+    "source": "vulnerable",
+    "generated_at": "2026-01-30T01:06:46.564822"
+  },
+  "nodes": [
+    {
+      "id": "server",
+      "type": "service",
+      "name": "server",
+      "image": "vulhub/zabbix:3.0.3-server",
+      "exposed": true,
+      "exposure_level": "external",
+      "privileged": false,
+      "user": "root",
+      "sensitivity": "low",
+      "ports": [
+        "10051:10051"
+      ],
+      "volumes": [],
+      "environment": {
+        "DATABASE_HOST": "mysql",
+        "DATABASE_PORT": "3306",
+        "DATABASE_USER": "root",
+        "DATABASE_PASS": "root",
+        "DATABASE_NAME": "zabbix"
+      },
+      "networks": [],
+      "capabilities": [],
+      "has_resource_limits": false
+    },
+    {
+      "id": "agent",
+      "type": "service",
+      "name": "agent",
+      "image": "vulhub/zabbix:3.0.3-server",
+      "exposed": false,
+      "exposure_level": "none",
+      "privileged": false,
+      "user": "root",
+      "sensitivity": "low",
+      "ports": [],
+      "volumes": [],
+      "environment": {
+        "ZBX_SRV_HOST": "server",
+        "ZBX_SRV_HOST_ACT": "server",
+        "DATABASE_HOST": "mysql",
+        "DATABASE_PORT": "3306",
+        "DATABASE_USER": "root",
+        "DATABASE_PASS": "root",
+        "DATABASE_NAME": "zabbix"
+      },
+      "networks": [],
+      "capabilities": [],
+      "has_resource_limits": false
+    },
+    {
+      "id": "mysql",
+      "type": "service",
+      "name": "mysql",
+      "image": "mysql:5",
+      "exposed": false,
+      "exposure_level": "none",
+      "privileged": false,
+      "user": "root",
+      "sensitivity": "medium",
+      "ports": [],
+      "volumes": [
+        "./database/:/docker-entrypoint-initdb.d/"
+      ],
+      "environment": {
+        "MYSQL_ROOT_PASSWORD": "root",
+        "MYSQL_DATABASE": "zabbix"
+      },
+      "networks": [],
+      "capabilities": [],
+      "has_resource_limits": false
+    },
+    {
+      "id": "web",
+      "type": "service",
+      "name": "web",
+      "image": "vulhub/zabbix:3.0.3-web",
+      "exposed": true,
+      "exposure_level": "external",
+      "privileged": false,
+      "user": "root",
+      "sensitivity": "low",
+      "ports": [
+        "8080:80"
+      ],
+      "volumes": [],
+      "environment": {
+        "DATABASE_HOST": "mysql",
+        "DATABASE_PORT": "3306",
+        "DATABASE_USER": "root",
+        "DATABASE_PASS": "root",
+        "DATABASE_NAME": "zabbix",
+        "ZBX_SRV_HOST": "server",
+        "ZBX_SRV_PORT": "10051"
+      },
+      "networks": [],
+      "capabilities": [],
+      "has_resource_limits": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "server",
+      "target": "mysql",
+      "relation": "depends_on",
+      "trust_boundary": true
+    },
+    {
+      "source": "agent",
+      "target": "mysql",
+      "relation": "depends_on"
+    },
+    {
+      "source": "agent",
+      "target": "server",
+      "relation": "depends_on"
+    },
+    {
+      "source": "web",
+      "target": "server",
+      "relation": "depends_on"
+    },
+    {
+      "source": "web",
+      "target": "mysql",
+      "relation": "depends_on",
+      "trust_boundary": true
+    }
+  ],
+  "statistics": {
+    "total_nodes": 4,
+    "total_edges": 5,
+    "services": 4,
+    "networks": 0,
+    "volumes": 0,
+    "exposed_services": 2,
+    "privileged_services": 0,
+    "high_sensitivity_services": 0,
+    "trust_boundaries": 2
+  }
+}

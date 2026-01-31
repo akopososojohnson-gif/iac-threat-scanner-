@@ -1,0 +1,23 @@
+# FastAPI Backend
+fastapi==0.115.0
+uvicorn[standard]==0.32.0
+pydantic==2.5.0
+python-multipart==0.0.12
+sqlalchemy==2.0.23
+bcrypt==4.1.2
+pyjwt==2.8.0
+email-validator==2.1.0
+
+# Analysis Engine
+pyyaml==6.0.1
+networkx==3.2.1
+# PyDatalog removed - using pure Python rules instead
+
+# Report Generation
+jinja2==3.1.2
+fpdf2==2.7.8
+reportlab==4.0.7
+
+# Development
+pytest==7.4.3
+httpx==0.25.2

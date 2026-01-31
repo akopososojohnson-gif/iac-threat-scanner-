@@ -1,0 +1,20 @@
+{
+  "metadata": {
+    "filename": "apisix.yml",
+    "source": "vulnerable",
+    "generated_at": "2026-01-30T01:06:46.508098"
+  },
+  "nodes": [],
+  "edges": [],
+  "statistics": {
+    "total_nodes": 0,
+    "total_edges": 0,
+    "services": 0,
+    "networks": 0,
+    "volumes": 0,
+    "exposed_services": 0,
+    "privileged_services": 0,
+    "high_sensitivity_services": 0,
+    "trust_boundaries": 0
+  }
+}

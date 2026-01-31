@@ -1,0 +1,34 @@
+{
+  "algorithm": "Algorithm 4: Pattern Matcher (Secret Detection)",
+  "training_timestamp": "2026-01-30T01:06:48.307729",
+  "datasets_scanned": {
+    "vulnerable": 373,
+    "secure": 42,
+    "total": 418
+  },
+  "secrets_found": {
+    "vulnerable_dataset": 4,
+    "secure_dataset": 2,
+    "by_type": {
+      "connection_string": 5,
+      "password": 1
+    }
+  },
+  "patterns_used": {
+    "password": 3,
+    "api_key": 3,
+    "private_key": 2,
+    "token": 3,
+    "connection_string": 2
+  },
+  "entropy_thresholds": {
+    "high_confidence": "> 4.5",
+    "medium_confidence": "3.0 - 4.5",
+    "low_confidence": "< 3.0"
+  },
+  "output_paths": {
+    "json_models": "/home/israel/Desktop/ai assigment/iac-threat-scanner/ai-model/algorithm4_pattern_matcher/model/json",
+    "pkl_models": "/home/israel/Desktop/ai assigment/iac-threat-scanner/ai-model/algorithm4_pattern_matcher/model/pkl",
+    "images": "/home/israel/Desktop/ai assigment/iac-threat-scanner/ai-model/algorithm4_pattern_matcher/images"
+  }
+}

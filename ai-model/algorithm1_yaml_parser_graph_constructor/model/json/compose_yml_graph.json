@@ -1,0 +1,83 @@
+{
+  "metadata": {
+    "filename": "compose.yml",
+    "source": "secure",
+    "generated_at": "2026-01-30T01:06:46.574221"
+  },
+  "nodes": [
+    {
+      "id": "frontend",
+      "type": "service",
+      "name": "frontend",
+      "image": "nginx:alpine",
+      "exposed": true,
+      "exposure_level": "external",
+      "privileged": false,
+      "user": "root",
+      "sensitivity": "low",
+      "ports": [
+        "8090:80"
+      ],
+      "volumes": [
+        "./frontend:/usr/share/nginx/html"
+      ],
+      "environment": {},
+      "networks": [],
+      "capabilities": [],
+      "has_resource_limits": false
+    },
+    {
+      "id": "backend",
+      "type": "service",
+      "name": "backend",
+      "image": "demo-microservice",
+      "exposed": true,
+      "exposure_level": "external",
+      "privileged": false,
+      "user": "root",
+      "sensitivity": "low",
+      "ports": [
+        "8080:8080"
+      ],
+      "volumes": [],
+      "environment": {
+        "DATABASE_URL": "mysql://root:whalehello@db:3306/mysql",
+        "RUST_BACKTRACE": "full"
+      },
+      "networks": [],
+      "capabilities": [],
+      "has_resource_limits": false
+    },
+    {
+      "id": "db",
+      "type": "service",
+      "name": "db",
+      "image": "mariadb:10.9",
+      "exposed": false,
+      "exposure_level": "none",
+      "privileged": false,
+      "user": "root",
+      "sensitivity": "medium",
+      "ports": [],
+      "volumes": [],
+      "environment": {
+        "MYSQL_ROOT_PASSWORD": "whalehello"
+      },
+      "networks": [],
+      "capabilities": [],
+      "has_resource_limits": false
+    }
+  ],
+  "edges": [],
+  "statistics": {
+    "total_nodes": 3,
+    "total_edges": 0,
+    "services": 3,
+    "networks": 0,
+    "volumes": 0,
+    "exposed_services": 2,
+    "privileged_services": 0,
+    "high_sensitivity_services": 0,
+    "trust_boundaries": 0
+  }
+}

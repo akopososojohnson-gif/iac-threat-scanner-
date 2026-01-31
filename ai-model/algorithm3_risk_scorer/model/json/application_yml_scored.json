@@ -1,0 +1,13 @@
+{
+  "metadata": {
+    "filename": "application.yml",
+    "source": "vulnerable",
+    "generated_at": "2026-01-30T01:09:22.102086"
+  },
+  "overall_risk": {
+    "score": 0.0,
+    "severity": "LOW"
+  },
+  "findings": [],
+  "calibration": {}
+}

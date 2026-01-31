@@ -1,0 +1,22 @@
+# Juice Shop - Modern Vulnerable Web Application
+# https://github.com/juice-shop/juice-shop
+
+version: '3.8'
+
+services:
+  juice-shop:
+    image: bkimminich/juice-shop:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - JWT_SECRET=secret_jwt_key_12345
+      - CHALLENGE_SOLUTIONS=true
+    volumes:
+      - ./data:/juice-shop/data
+    restart: always
+    # Security issues:
+    # - Using latest tag
+    # - Development mode in production
+    # - Hardcoded JWT secret
+    # - No resource limits
