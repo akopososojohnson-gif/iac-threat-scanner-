@@ -1,11 +1,3 @@
-#!/usr/bin/env python3
-"""
-Algorithm 4: Pattern Matcher (Secret Detection)
-Academic Implementation for IaC Threat Modeling Scanner
-
-Detects hardcoded credentials using regular expression patterns
-with entropy calculation for false positive reduction.
-"""
 
 import json
 import pickle
@@ -34,7 +26,7 @@ IMAGES_PATH = Path("/home/israel/Desktop/ai assigment/iac-threat-scanner/ai-mode
 
 @dataclass
 class SecretFinding:
-    """Represents a detected secret."""
+  
     secret_type: str
     match: str
     masked_match: str
@@ -48,14 +40,14 @@ class SecretFinding:
 
 @dataclass
 class PatternMatchResults:
-    """Container for pattern matching results."""
+ 
     file_path: str
     source: str
     secrets: List[SecretFinding]
     pattern_stats: Dict[str, int]
     
     def to_dict(self) -> Dict[str, Any]:
-        """Convert to dictionary for JSON serialization."""
+      
         return {
             "metadata": {
                 "file_path": self.file_path,
@@ -84,47 +76,36 @@ class PatternMatchResults:
         }
     
     def _count_by_type(self) -> Dict[str, int]:
-        """Count secrets by type."""
+
         counts = defaultdict(int)
         for s in self.secrets:
             counts[s.secret_type] += 1
         return dict(counts)
     
     def _count_by_severity(self) -> Dict[str, int]:
-        """Count secrets by severity."""
+        
         counts = defaultdict(int)
         for s in self.secrets:
             counts[s.severity] += 1
         return dict(counts)
     
     def _count_by_confidence(self) -> Dict[str, int]:
-        """Count secrets by confidence."""
         counts = defaultdict(int)
         for s in self.secrets:
             counts[s.confidence] += 1
         return dict(counts)
     
     def save_json(self, filepath: Path):
-        """Save results to JSON."""
         with open(filepath, 'w') as f:
             json.dump(self.to_dict(), f, indent=2)
     
     def save_pkl(self, filepath: Path):
-        """Save results to pickle."""
         with open(filepath, 'wb') as f:
             pickle.dump(self, f)
 
 
 class PatternMatcher:
-    """
-    Algorithm 4: Pattern Matcher for Secret Detection
-    
-    Uses regular expressions with entropy-based filtering to detect:
-    - Passwords and passphrases
-    - API keys and access tokens
-    - Private keys and certificates
-    - Database connection strings
-    """
+
     
     # Regex patterns by secret type
     PATTERNS = {
@@ -179,14 +160,12 @@ class PatternMatcher:
         self.pattern_stats = defaultdict(int)
     
     def _compile_patterns(self):
-        """Compile regex patterns for performance."""
         for secret_type, patterns in self.PATTERNS.items():
             self.compiled_patterns[secret_type] = [
                 re.compile(p) for p in patterns
             ]
     
     def calculate_entropy(self, text: str) -> float:
-        """Calculate Shannon entropy to detect random strings."""
         if not text:
             return 0.0
         
@@ -209,7 +188,6 @@ class PatternMatcher:
         return entropy
     
     def is_false_positive(self, match: str) -> bool:
-        """Check if a match is likely a false positive."""
         match_lower = match.lower()
         
         if '${' in match or (match.startswith('$') and not match.startswith('$2')):
@@ -225,7 +203,6 @@ class PatternMatcher:
         return False
     
     def mask_secret(self, text: str) -> str:
-        """Mask secret value for safe display."""
         value = text
         if '=' in text:
             parts = text.split('=', 1)
@@ -252,7 +229,6 @@ class PatternMatcher:
         return '****'
     
     def scan_content(self, content: str, file_path: str = "") -> List[SecretFinding]:
-        """Scan content for secrets."""
         findings = []
         lines = content.split('\n')
         
@@ -294,7 +270,6 @@ class PatternMatcher:
         return findings
     
     def scan_file(self, file_path: Path, source: str) -> PatternMatchResults:
-        """Scan a single file for secrets."""
         try:
             with open(file_path, 'r', encoding='utf-8') as f:
                 content = f.read()
@@ -318,7 +293,6 @@ class PatternMatcher:
 
 
 def generate_visualizations(all_results: List[PatternMatchResults]):
-    """Generate summary visualizations for pattern matching results."""
     fig, axes = plt.subplots(2, 2, figsize=(14, 10))
     fig.suptitle('Algorithm 4: Secret Detection Analysis Summary', fontsize=16, fontweight='bold')
     
@@ -399,14 +373,6 @@ def generate_visualizations(all_results: List[PatternMatchResults]):
 
 
 def train_algorithm4():
-    """
-    Train Algorithm 4 by scanning all datasets for secrets.
-    
-    Datasets:
-    - Vulhub: Should contain many secrets (intentionally vulnerable)
-    - Awesome Compose: Should contain few/no secrets (secure examples)
-    - Test cases: Labeled validation
-    """
     print("Algorithm 4: Pattern Matcher (Secret Detection)")
     print("=" * 60)
     
@@ -538,7 +504,6 @@ def train_algorithm4():
 
 
 def main():
-    """Main entry point for training Algorithm 4."""
     return train_algorithm4()
 
 

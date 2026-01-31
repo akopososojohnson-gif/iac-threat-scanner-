@@ -1,12 +1,3 @@
-#!/usr/bin/env python3
-"""
-Algorithm 3: Risk Scoring Heuristic
-Academic Implementation for IaC Threat Modeling Scanner
-
-Calculates CVSS-inspired severity scores (0-10) for threat prioritization
-using a weighted formula combining vulnerability type, exposure, and data sensitivity.
-"""
-
 import json
 import pickle
 import numpy as np
@@ -31,7 +22,6 @@ IMAGES_PATH = Path("/home/israel/Desktop/ai assigment/iac-threat-scanner/ai-mode
 
 @dataclass
 class ScoredFinding:
-    """Finding enriched with risk score."""
     rule_id: str
     category: str
     title: str
@@ -49,7 +39,6 @@ class ScoredFinding:
 
 @dataclass
 class RiskScoringResults:
-    """Container for risk scoring results."""
     filename: str
     source: str
     overall_risk_score: float
@@ -57,7 +46,7 @@ class RiskScoringResults:
     calibration_stats: Dict[str, Any]
     
     def to_dict(self) -> Dict[str, Any]:
-        """Convert to dictionary for JSON serialization."""
+      
         return {
             "metadata": {
                 "filename": self.filename,
@@ -92,7 +81,7 @@ class RiskScoringResults:
         }
     
     def _score_to_severity(self, score: float) -> str:
-        """Convert numeric score to severity label."""
+      
         if score >= 9.0:
             return "CRITICAL"
         elif score >= 7.0:
@@ -103,7 +92,7 @@ class RiskScoringResults:
             return "LOW"
     
     def save_json(self, filepath: Path):
-        """Save results to JSON."""
+      
         def convert_types(obj):
             if isinstance(obj, np.bool_):
                 return bool(obj)
@@ -121,25 +110,12 @@ class RiskScoringResults:
             json.dump(convert_types(self.to_dict()), f, indent=2)
     
     def save_pkl(self, filepath: Path):
-        """Save results to pickle."""
+        
         with open(filepath, 'wb') as f:
             pickle.dump(self, f)
 
 
 class RiskScoringHeuristic:
-    """
-    Algorithm 3: Risk Scoring Heuristic
-    
-    Formula:
-    Risk_Score = (Base_Score * Exposure_Multiplier) + Data_Sensitivity_Modifier
-    
-    Where:
-    - Base_Score: Vulnerability type weight (5.0 - 9.0)
-    - Exposure_Multiplier: Network exposure factor (0.8 - 2.0)
-    - Data_Sensitivity_Modifier: Data classification adjustment (0.0 - 3.0)
-    
-    Score capped at 10.0 (CVSS maximum)
-    """
     
     # Base scores by vulnerability category
     BASE_SCORES = {
@@ -183,7 +159,7 @@ class RiskScoringHeuristic:
         data_sensitivity: str,
         has_mitigation: bool = False
     ) -> Dict[str, float]:
-        """Calculate risk score using the heuristic formula."""
+       
         base_score = self.BASE_SCORES.get(category, 5.0)
         exposure_mult = self.EXPOSURE_MULTIPLIERS.get(exposure_level, 1.0)
         sensitivity_mod = self.SENSITIVITY_MODIFIERS.get(data_sensitivity, 0.0)
@@ -205,7 +181,7 @@ class RiskScoringHeuristic:
         }
     
     def score_to_severity(self, score: float) -> str:
-        """Convert numeric score to severity label."""
+       
         for threshold, severity in self.SEVERITY_THRESHOLDS:
             if score >= threshold:
                 return severity
@@ -217,7 +193,7 @@ class RiskScoringHeuristic:
         exposure_level: str = "internal",
         data_sensitivity: str = "low"
     ) -> ScoredFinding:
-        """Apply risk scoring to a single finding."""
+        
         scores = self.calculate_score(
             category=finding.get("category", "information_disclosure"),
             exposure_level=exposure_level,
@@ -241,7 +217,7 @@ class RiskScoringHeuristic:
         )
     
     def calculate_overall_risk(self, scored_findings: List[ScoredFinding]) -> float:
-        """Calculate overall risk score for a configuration."""
+      
         if not scored_findings:
             return 0.0
         
@@ -257,7 +233,7 @@ class RiskScoringHeuristic:
         vulnerable_results: List[RiskScoringResults],
         secure_results: List[RiskScoringResults]
     ) -> Dict[str, Any]:
-        """Calibrate scoring parameters using labeled datasets."""
+        
         vuln_scores = [r.overall_risk_score for r in vulnerable_results]
         secure_scores = [r.overall_risk_score for r in secure_results]
         
@@ -286,7 +262,6 @@ class RiskScoringHeuristic:
 
 
 def generate_visualizations(all_results: List[RiskScoringResults]):
-    """Generate summary visualizations for risk scoring results."""
     fig, axes = plt.subplots(2, 2, figsize=(14, 10))
     fig.suptitle('Algorithm 3: Risk Scoring Analysis Summary', fontsize=16, fontweight='bold')
     
@@ -364,14 +339,7 @@ def generate_visualizations(all_results: List[RiskScoringResults]):
 
 
 def train_algorithm3():
-    """
-    Train Algorithm 3 by applying risk scoring to all findings from Algorithm 2.
-    
-    Uses datasets:
-    - Vulhub findings: Should score HIGH (>7.0) to validate scoring
-    - Awesome Compose findings: Should score LOW (<4.0) for control
-    - Test cases: Labeled validation
-    """
+ 
     print("Algorithm 3: Risk Scoring Heuristic")
     print("=" * 60)
     
@@ -528,7 +496,7 @@ def train_algorithm3():
 
 
 def main():
-    """Main entry point for training Algorithm 3."""
+
     return train_algorithm3()
 
 

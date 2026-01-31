@@ -1,7 +1,3 @@
-"""
-Evaluation Framework for IaC Threat Scanner
-Metrics: Precision, Recall, F1-Score, Accuracy
-"""
 from typing import List, Dict, Tuple
 from dataclasses import dataclass
 import json
@@ -10,7 +6,6 @@ import time
 
 @dataclass
 class EvaluationResult:
-    """Results of evaluation"""
     true_positives: int
     false_positives: int
     false_negatives: int
@@ -23,39 +18,17 @@ class EvaluationResult:
 
 
 class Evaluator:
-    """
-    Evaluates the threat detection system against ground truth
-    """
     
     def __init__(self):
         self.ground_truth: List[Dict] = []
         self.predictions: List[Dict] = []
     
     def load_ground_truth(self, test_cases: List[Dict]):
-        """
-        Load ground truth data
-        
-        test_cases format:
-        {
-            'file_name': 'test1.yml',
-            'expected_threats': [
-                {'rule_id': 'RULE-001', 'severity': 'CRITICAL'},
-                {'rule_id': 'RULE-008', 'severity': 'HIGH'}
-            ]
-        }
-        """
         self.ground_truth = test_cases
     
     def evaluate_detection(self, 
                           ground_truth_threats: List[Dict],
                           detected_threats: List[Dict]) -> Dict:
-        """
-        Compare detected threats against ground truth
-        
-        Returns:
-            Dictionary with TP, FP, FN counts
-        """
-        # Normalize for comparison (by rule_id and service)
         gt_set = set(
             (t.get('rule_id', t.get('rule_name')), t.get('service', 'unknown'))
             for t in ground_truth_threats
@@ -83,14 +56,6 @@ class Evaluator:
                          fp: int, 
                          fn: int,
                          tn: int = 0) -> Dict[str, float]:
-        """
-        Calculate precision, recall, F1, accuracy
-        
-        Precision = TP / (TP + FP)  -- Of detected threats, how many are real?
-        Recall = TP / (TP + FN)     -- Of real threats, how many did we find?
-        F1 = 2 * (Precision * Recall) / (Precision + Recall)
-        Accuracy = (TP + TN) / (TP + TN + FP + FN)
-        """
         precision = tp / (tp + fp) if (tp + fp) > 0 else 0.0
         recall = tp / (tp + fn) if (tp + fn) > 0 else 0.0
         f1 = 2 * (precision * recall) / (precision + recall) if (precision + recall) > 0 else 0.0
@@ -107,13 +72,6 @@ class Evaluator:
     def run_full_evaluation(self, 
                            test_cases: List[Dict],
                            scanner_function) -> EvaluationResult:
-        """
-        Run full evaluation on test suite
-        
-        Args:
-            test_cases: List of test cases with ground truth
-            scanner_function: Function that takes file content and returns threats
-        """
         total_tp = 0
         total_fp = 0
         total_fn = 0
@@ -131,13 +89,11 @@ class Evaluator:
         for test_case in test_cases:
             print(f"\nEvaluating: {test_case['file_name']}")
             
-            # Run scanner
             start_time = time.time()
             detected = scanner_function(test_case['content'])
             elapsed = time.time() - start_time
             total_time += elapsed
             
-            # Evaluate
             result = self.evaluate_detection(
                 test_case['expected_threats'],
                 detected
@@ -152,7 +108,6 @@ class Evaluator:
                   f"FN: {result['false_negatives']}")
             print(f"  Time: {elapsed:.3f}s")
         
-        # Calculate final metrics
         metrics = self.calculate_metrics(total_tp, total_fp, total_fn, total_tn)
         
         return EvaluationResult(
@@ -168,7 +123,6 @@ class Evaluator:
         )
     
     def generate_report(self, result: EvaluationResult) -> str:
-        """Generate evaluation report"""
         report = f"""
 ================================================================================
                     IaC THREAT SCANNER - EVALUATION REPORT
@@ -222,7 +176,6 @@ INTERPRETATION:
         return report
 
 
-# Predefined test cases for evaluation
 TEST_SUITE = [
     {
         'file_name': 'vulnerable-compose.yml',
@@ -246,12 +199,12 @@ services:
       - POSTGRES_PASSWORD=postgres
 ''',
         'expected_threats': [
-            {'rule_id': 'RULE-001', 'service': 'web'},  # privileged
-            {'rule_id': 'RULE-002', 'service': 'web'},  # root user
-            {'rule_id': 'RULE-008', 'service': 'web'},  # hardcoded password
-            {'rule_id': 'RULE-011', 'service': 'web'},  # latest tag
-            {'rule_id': 'RULE-004', 'service': 'db'},   # exposed database
-            {'rule_id': 'RULE-008', 'service': 'db'},   # hardcoded password
+            {'rule_id': 'RULE-001', 'service': 'web'},
+            {'rule_id': 'RULE-002', 'service': 'web'},
+            {'rule_id': 'RULE-008', 'service': 'web'},
+            {'rule_id': 'RULE-011', 'service': 'web'},
+            {'rule_id': 'RULE-004', 'service': 'db'},
+            {'rule_id': 'RULE-008', 'service': 'db'},
         ]
     },
     {
@@ -280,7 +233,7 @@ networks:
   internal:
     internal: true
 ''',
-        'expected_threats': []  # Should find no threats
+        'expected_threats': []
     },
     {
         'file_name': 'medium-risk.yml',
@@ -296,14 +249,13 @@ services:
       - "8080:8080"
 ''',
         'expected_threats': [
-            {'rule_id': 'RULE-006', 'service': 'app'},  # debug mode
+            {'rule_id': 'RULE-006', 'service': 'app'},
         ]
     }
 ]
 
 
 def run_evaluation(scanner_function):
-    """Run full evaluation with test suite"""
     evaluator = Evaluator()
     evaluator.load_ground_truth(TEST_SUITE)
     

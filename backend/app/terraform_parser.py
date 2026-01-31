@@ -1,7 +1,3 @@
-"""
-Terraform Configuration Parser
-Parses .tf and .tf.json files for security analysis
-"""
 from typing import Dict, List, Any, Optional
 import json
 import re
@@ -10,16 +6,14 @@ from dataclasses import dataclass, field
 
 @dataclass
 class TerraformResource:
-    """Represents a Terraform resource"""
-    resource_type: str  # aws_instance, aws_security_group, etc.
+    resource_type: str
     name: str
     config: Dict[str, Any]
-    provider: str  # aws, azure, gcp
+    provider: str
 
 
 @dataclass
 class TerraformModule:
-    """Represents a Terraform module"""
     source: str
     version: Optional[str]
     config: Dict[str, Any]
@@ -27,7 +21,6 @@ class TerraformModule:
 
 @dataclass
 class ParsedTerraform:
-    """Parsed Terraform configuration"""
     resources: List[TerraformResource] = field(default_factory=list)
     modules: List[TerraformModule] = field(default_factory=list)
     variables: Dict[str, Any] = field(default_factory=dict)
@@ -36,12 +29,6 @@ class ParsedTerraform:
 
 
 class TerraformParser:
-    """
-    Parser for Terraform configuration files
-    Supports both HCL (.tf) and JSON (.tf.json) formats
-    """
-    
-    # High-risk resource types that need extra scrutiny
     SENSITIVE_RESOURCES = [
         'aws_security_group',
         'aws_iam_policy',
@@ -59,36 +46,21 @@ class TerraformParser:
         self.findings: List[Dict] = []
     
     def parse(self, content: str, filename: str = "main.tf") -> ParsedTerraform:
-        """
-        Parse Terraform configuration
-        
-        Args:
-            content: The Terraform file content
-            filename: Name of the file (to determine format)
-            
-        Returns:
-            ParsedTerraform object with extracted resources
-        """
         parsed = ParsedTerraform()
         parsed.raw_config = {'filename': filename, 'content': content}
         
-        # Check if JSON format
         if filename.endswith('.json') or content.strip().startswith('{'):
             try:
                 data = json.loads(content)
                 self._parse_json(data, parsed)
             except json.JSONDecodeError:
-                # Try HCL parsing
                 self._parse_hcl(content, parsed)
         else:
-            # HCL format
             self._parse_hcl(content, parsed)
         
         return parsed
     
     def _parse_json(self, data: Dict, parsed: ParsedTerraform):
-        """Parse JSON format Terraform"""
-        # Parse resources
         if 'resource' in data:
             for resource_type, resources in data['resource'].items():
                 for name, config in resources.items():
@@ -100,7 +72,6 @@ class TerraformParser:
                         provider=provider
                     ))
         
-        # Parse modules
         if 'module' in data:
             for name, config in data['module'].items():
                 parsed.modules.append(TerraformModule(
@@ -109,29 +80,19 @@ class TerraformParser:
                     config=config
                 ))
         
-        # Parse variables
         if 'variable' in data:
             parsed.variables = data['variable']
         
-        # Parse providers
         if 'provider' in data:
             parsed.providers = data['provider']
     
     def _parse_hcl(self, content: str, parsed: ParsedTerraform):
-        """
-        Parse HCL format Terraform (simplified parser)
-        Note: For production, use python-hcl2 library
-        """
-        # Simple regex-based parsing for demonstration
-        
-        # Parse resources
         resource_pattern = r'resource\s+"([^"]+)"\s+"([^"]+)"\s*\{([^}]+(?:\{[^}]*\}[^}]*)*)\}'
         for match in re.finditer(resource_pattern, content, re.DOTALL):
             resource_type = match.group(1)
             name = match.group(2)
             config_block = match.group(3)
             
-            # Parse config block into dict (simplified)
             config = self._parse_hcl_block(config_block)
             provider = self._detect_provider(resource_type)
             
@@ -142,7 +103,6 @@ class TerraformParser:
                 provider=provider
             ))
         
-        # Parse modules
         module_pattern = r'module\s+"([^"]+)"\s*\{([^}]+(?:\{[^}]*\}[^}]*)*)\}'
         for match in re.finditer(module_pattern, content, re.DOTALL):
             name = match.group(1)
@@ -156,16 +116,13 @@ class TerraformParser:
             ))
     
     def _parse_hcl_block(self, block: str) -> Dict[str, Any]:
-        """Parse HCL block content into dictionary"""
         config = {}
         
-        # Simple key-value parsing
         kv_pattern = r'(\w+)\s*=\s*([^\n]+)'
         for match in re.finditer(kv_pattern, block):
             key = match.group(1)
             value = match.group(2).strip()
             
-            # Clean up value
             if value.startswith('"') and value.endswith('"'):
                 value = value[1:-1]
             elif value == 'true':
@@ -180,7 +137,6 @@ class TerraformParser:
         return config
     
     def _detect_provider(self, resource_type: str) -> str:
-        """Detect cloud provider from resource type"""
         if resource_type.startswith('aws_'):
             return 'aws'
         elif resource_type.startswith('azurerm_'):
@@ -195,30 +151,22 @@ class TerraformParser:
             return 'unknown'
     
     def analyze_security(self, parsed: ParsedTerraform) -> List[Dict]:
-        """
-        Analyze parsed Terraform for security issues
-        """
         findings = []
         
         for resource in parsed.resources:
-            # Check for sensitive resources
             if resource.resource_type in self.SENSITIVE_RESOURCES:
                 findings.extend(self._analyze_sensitive_resource(resource))
         
-        # Check modules for security issues
         for module in parsed.modules:
             findings.extend(self._analyze_module(module))
         
         return findings
     
     def _analyze_sensitive_resource(self, resource: TerraformResource) -> List[Dict]:
-        """Analyze a sensitive resource for security issues"""
         findings = []
         config = resource.config
         
-        # AWS Security Group Analysis
         if resource.resource_type == 'aws_security_group':
-            # Check for overly permissive ingress
             if 'ingress' in config:
                 ingress = config['ingress']
                 if isinstance(ingress, dict):
@@ -236,9 +184,7 @@ class TerraformParser:
                             'cwe_id': 'CWE-284'
                         })
         
-        # AWS S3 Bucket Analysis
         elif resource.resource_type == 'aws_s3_bucket':
-            # Check for public access
             if config.get('acl') == 'public-read':
                 findings.append({
                     'rule_id': 'TF-002',
@@ -252,9 +198,7 @@ class TerraformParser:
                     'cwe_id': 'CWE-284'
                 })
         
-        # AWS RDS Analysis
         elif resource.resource_type == 'aws_rds_instance':
-            # Check for public accessibility
             if config.get('publicly_accessible', False):
                 findings.append({
                     'rule_id': 'TF-003',
@@ -268,7 +212,6 @@ class TerraformParser:
                     'cwe_id': 'CWE-284'
                 })
             
-            # Check for unencrypted storage
             if not config.get('storage_encrypted', False):
                 findings.append({
                     'rule_id': 'TF-004',
@@ -282,9 +225,7 @@ class TerraformParser:
                     'cwe_id': 'CWE-311'
                 })
         
-        # AWS EC2 Instance Analysis
         elif resource.resource_type == 'aws_instance':
-            # Check for IAM profile
             if 'iam_instance_profile' not in config:
                 findings.append({
                     'rule_id': 'TF-005',
@@ -301,10 +242,8 @@ class TerraformParser:
         return findings
     
     def _analyze_module(self, module: TerraformModule) -> List[Dict]:
-        """Analyze a module for security issues"""
         findings = []
         
-        # Check for module version pinning
         if not module.version and '?' not in module.source and '://' not in module.source:
             findings.append({
                 'rule_id': 'TF-006',
@@ -318,7 +257,6 @@ class TerraformParser:
                 'cwe_id': 'CWE-1104'
             })
         
-        # Check for external module sources
         if module.source.startswith('http://'):
             findings.append({
                 'rule_id': 'TF-007',

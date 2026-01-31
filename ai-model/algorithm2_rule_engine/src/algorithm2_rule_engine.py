@@ -1,13 +1,3 @@
-#!/usr/bin/env python3
-"""
-Algorithm 2: Rule Engine
-Academic Implementation for IaC Threat Modeling Scanner
-
-Applies logical security rules to graph structures using deterministic
-pattern matching. Replaces PyDatalog with pure Python for Python 3.12
-compatibility while maintaining explainable rule-based inference.
-"""
-
 import json
 import pickle
 import re
@@ -37,7 +27,7 @@ IMAGES_PATH = Path("/home/israel/Desktop/ai assigment/iac-threat-scanner/ai-mode
 
 @dataclass
 class RuleFinding:
-    """Represents a security finding from rule analysis."""
+    
     rule_id: str
     category: str
     title: str
@@ -52,14 +42,14 @@ class RuleFinding:
 
 @dataclass
 class RuleSetResults:
-    """Container for rule engine results."""
+    
     filename: str
     source: str
     findings: List[RuleFinding]
     rule_statistics: Dict[str, int]
     
     def to_dict(self) -> Dict[str, Any]:
-        """Convert to dictionary for JSON serialization."""
+        
         return {
             "metadata": {
                 "filename": self.filename,
@@ -90,45 +80,28 @@ class RuleSetResults:
         }
     
     def _count_by_severity(self) -> Dict[str, int]:
-        """Count findings by severity level."""
+       
         counts = {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 0, "LOW": 0}
         for f in self.findings:
             counts[f.severity] = counts.get(f.severity, 0) + 1
         return counts
     
     def _count_by_category(self) -> Dict[str, int]:
-        """Count findings by category."""
         counts = {}
         for f in self.findings:
             counts[f.category] = counts.get(f.category, 0) + 1
         return counts
     
     def save_json(self, filepath: Path):
-        """Save results to JSON."""
         with open(filepath, 'w') as f:
             json.dump(self.to_dict(), f, indent=2)
     
     def save_pkl(self, filepath: Path):
-        """Save results to pickle."""
         with open(filepath, 'wb') as f:
             pickle.dump(self, f)
 
 
 class SecurityRuleEngine:
-    """
-    Algorithm 2: Rule Engine for IaC Security Analysis
-    
-    Applies 15 security rules across 5 categories:
-    - Privilege Escalation (3 rules)
-    - Information Disclosure (4 rules)
-    - Credential Exposure (3 rules)
-    - Denial of Service (2 rules)
-    - Supply Chain (3 rules)
-    
-    Datasets:
-    - Vulhub: Primary training dataset for rule validation
-    - Test cases: WebGoat, DVWA, Juice Shop for labeled validation
-    """
     
     # CWE mappings for academic credibility
     CWE_MAPPINGS = {
@@ -152,7 +125,7 @@ class SecurityRuleEngine:
         self.current_filename: str = ""
     
     def load_graph_from_json(self, json_path: Path) -> nx.DiGraph:
-        """Load graph from Algorithm 1 JSON output."""
+        
         with open(json_path, 'r') as f:
             data = json.load(f)
         
@@ -173,14 +146,7 @@ class SecurityRuleEngine:
         return graph
     
     def analyze(self, graph: nx.DiGraph, filename: str, source: str) -> RuleSetResults:
-        """
-        Apply all security rules to a graph.
-        
-        Args:
-            graph: NetworkX graph from Algorithm 1
-            filename: Name of the source file
-            source: Dataset source (vulnerable, secure, testcase)
-        """
+
         self.findings = []
         self.current_graph = graph
         self.current_source = source
@@ -201,21 +167,19 @@ class SecurityRuleEngine:
         )
     
     def _add_finding(self, **kwargs):
-        """Add a finding and update statistics."""
         finding = RuleFinding(**kwargs)
         self.findings.append(finding)
         self.rule_stats[finding.rule_id] = self.rule_stats.get(finding.rule_id, 0) + 1
     
-    # ==================== PRIVILEGE ESCALATION RULES ====================
+    
     
     def _apply_privilege_escalation_rules(self):
-        """Apply RULE-001 through RULE-003."""
+       
         self._rule_001_privileged_mode()
         self._rule_002_root_user()
         self._rule_003_dangerous_capabilities()
     
     def _rule_001_privileged_mode(self):
-        """RULE-001: Container running in privileged mode."""
         for node, attrs in self.current_graph.nodes(data=True):
             if attrs.get("node_type") != "service":
                 continue
@@ -234,7 +198,6 @@ class SecurityRuleEngine:
                 )
     
     def _rule_002_root_user(self):
-        """RULE-002: Container running as root user."""
         for node, attrs in self.current_graph.nodes(data=True):
             if attrs.get("node_type") != "service":
                 continue
@@ -254,7 +217,6 @@ class SecurityRuleEngine:
                 )
     
     def _rule_003_dangerous_capabilities(self):
-        """RULE-003: Dangerous Linux capabilities added."""
         dangerous_caps = ["ALL", "SYS_ADMIN", "NET_ADMIN", "SYS_PTRACE", "SYS_MODULE"]
         
         for node, attrs in self.current_graph.nodes(data=True):
@@ -276,17 +238,15 @@ class SecurityRuleEngine:
                         cwe_id="CWE-250"
                     )
     
-    # ==================== INFORMATION DISCLOSURE RULES ====================
+  
     
     def _apply_information_disclosure_rules(self):
-        """Apply RULE-004 through RULE-007."""
         self._rule_004_exposed_databases()
         self._rule_005_sensitive_file_mounts()
         self._rule_006_debug_mode()
         self._rule_007_source_code_mounts()
     
     def _rule_004_exposed_databases(self):
-        """RULE-004: Database exposed without authentication."""
         sensitive_ports = {
             3306: "MySQL", 5432: "PostgreSQL", 27017: "MongoDB",
             6379: "Redis", 9200: "Elasticsearch", 1433: "MSSQL", 1521: "Oracle"
@@ -319,7 +279,7 @@ class SecurityRuleEngine:
                     continue
     
     def _rule_005_sensitive_file_mounts(self):
-        """RULE-005: Sensitive host files mounted."""
+       
         sensitive_paths = ["/etc/shadow", "/etc/passwd", "/var/run/docker.sock", ".env", ".ssh", ".aws"]
         
         for node, attrs in self.current_graph.nodes(data=True):
@@ -343,7 +303,6 @@ class SecurityRuleEngine:
                         )
     
     def _rule_006_debug_mode(self):
-        """RULE-006: Debug mode enabled in production."""
         for node, attrs in self.current_graph.nodes(data=True):
             if attrs.get("node_type") != "service":
                 continue
@@ -368,7 +327,6 @@ class SecurityRuleEngine:
                         )
     
     def _rule_007_source_code_mounts(self):
-        """RULE-007: Source code directory mounted."""
         for node, attrs in self.current_graph.nodes(data=True):
             if attrs.get("node_type") != "service":
                 continue
@@ -388,16 +346,13 @@ class SecurityRuleEngine:
                         cwe_id="CWE-538"
                     )
     
-    # ==================== CREDENTIAL EXPOSURE RULES ====================
     
     def _apply_credential_exposure_rules(self):
-        """Apply RULE-008 through RULE-010."""
         self._rule_008_hardcoded_passwords()
         self._rule_009_api_keys()
         self._rule_010_connection_strings()
     
     def _rule_008_hardcoded_passwords(self):
-        """RULE-008: Hardcoded passwords in environment variables."""
         password_patterns = ["PASSWORD", "PASSWD", "PWD", "SECRET", "KEY"]
         
         for node, attrs in self.current_graph.nodes(data=True):
@@ -424,7 +379,6 @@ class SecurityRuleEngine:
                                 )
     
     def _rule_009_api_keys(self):
-        """RULE-009: API keys in configuration."""
         api_patterns = ["API_KEY", "APIKEY", "ACCESS_KEY", "SECRET_KEY"]
         
         for node, attrs in self.current_graph.nodes(data=True):
@@ -449,7 +403,6 @@ class SecurityRuleEngine:
                         )
     
     def _rule_010_connection_strings(self):
-        """RULE-010: Database connection strings with credentials."""
         for node, attrs in self.current_graph.nodes(data=True):
             if attrs.get("node_type") != "service":
                 continue
@@ -473,12 +426,11 @@ class SecurityRuleEngine:
     # ==================== DENIAL OF SERVICE RULES ====================
     
     def _apply_dos_rules(self):
-        """Apply RULE-011 and RULE-012."""
+       
         self._rule_011_missing_resource_limits()
         self._rule_012_management_interfaces()
     
     def _rule_011_missing_resource_limits(self):
-        """RULE-011: No resource limits defined."""
         for node, attrs in self.current_graph.nodes(data=True):
             if attrs.get("node_type") != "service":
                 continue
@@ -497,7 +449,6 @@ class SecurityRuleEngine:
                 )
     
     def _rule_012_management_interfaces(self):
-        """RULE-012: Management interface exposed."""
         mgmt_ports = [22, 2222, 8080, 8443, 9000, 9090]
         
         for node, attrs in self.current_graph.nodes(data=True):
@@ -526,13 +477,11 @@ class SecurityRuleEngine:
     # ==================== SUPPLY CHAIN RULES ====================
     
     def _apply_supply_chain_rules(self):
-        """Apply RULE-013 through RULE-015."""
         self._rule_013_latest_tags()
         self._rule_014_deprecated_images()
         self._rule_015_untrusted_registries()
     
     def _rule_013_latest_tags(self):
-        """RULE-013: Using latest tag for images."""
         for node, attrs in self.current_graph.nodes(data=True):
             if attrs.get("node_type") != "service":
                 continue
@@ -552,7 +501,6 @@ class SecurityRuleEngine:
                 )
     
     def _rule_014_deprecated_images(self):
-        """RULE-014: Using deprecated/EOL base images."""
         deprecated = {
             "node:12": "Node.js 12 is EOL",
             "node:14": "Node.js 14 is EOL",
@@ -585,7 +533,6 @@ class SecurityRuleEngine:
                     )
     
     def _rule_015_untrusted_registries(self):
-        """RULE-015: Image from untrusted registry."""
         trusted_registries = ["docker.io/library/", "ghcr.io/", "gcr.io/", "amazonaws.com/"]
         
         for node, attrs in self.current_graph.nodes(data=True):
@@ -610,7 +557,6 @@ class SecurityRuleEngine:
 
 
 def generate_visualizations(all_results: List[RuleSetResults]):
-    """Generate summary visualizations for rule engine results."""
     fig, axes = plt.subplots(2, 2, figsize=(14, 10))
     fig.suptitle('Algorithm 2: Rule Engine Analysis Summary', fontsize=16, fontweight='bold')
     
@@ -670,13 +616,7 @@ def generate_visualizations(all_results: List[RuleSetResults]):
 
 
 def train_algorithm2():
-    """
-    Train Algorithm 2 by applying rules to all graphs from Algorithm 1.
-    
-    Uses datasets:
-    - Vulhub findings: Primary training for rule validation
-    - Test cases: Labeled validation (WebGoat, DVWA, Juice Shop)
-    """
+
     print("Algorithm 2: Rule Engine")
     print("=" * 60)
     
@@ -785,7 +725,7 @@ def train_algorithm2():
 
 
 def main():
-    """Main entry point for training Algorithm 2."""
+   
     return train_algorithm2()
 
 

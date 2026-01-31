@@ -1,22 +1,16 @@
 #!/bin/bash
 
-# IaC Threat Scanner - Startup Script
-# Usage: ./start.sh [backend|frontend|all]
-
 set -e
 
-# Colors for output
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
-NC='\033[0m' # No Color
+NC='\033[0m'
 
-# Get script directory
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BACKEND_DIR="$SCRIPT_DIR/backend"
 FRONTEND_DIR="$SCRIPT_DIR/frontend"
 
-# Function to check if a port is in use
 check_port() {
     local port=$1
     if lsof -Pi :"$port" -sTCP:LISTEN -t >/dev/null 2>&1; then
@@ -26,7 +20,6 @@ check_port() {
     fi
 }
 
-# Function to kill process on a port
 kill_port() {
     local port=$1
     if check_port "$port"; then
@@ -36,26 +29,21 @@ kill_port() {
     fi
 }
 
-# Start backend
 start_backend() {
     echo -e "${GREEN}Starting Backend...${NC}"
     
-    # Kill existing process on port 8000
     kill_port 8000
     
     cd "$BACKEND_DIR"
     
-    # Check if virtual environment exists
     if [ ! -d "venv" ]; then
         echo -e "${RED}Virtual environment not found. Please run setup first.${NC}"
         exit 1
     fi
     
-    # Activate virtual environment and start backend
     source venv/bin/activate
     nohup uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload > /tmp/iac-backend.log 2>&1 &
     
-    # Wait for backend to start
     echo "Waiting for backend to start..."
     for i in {1..30}; do
         if curl -s http://localhost:8000/api/health >/dev/null 2>&1; then
@@ -70,22 +58,18 @@ start_backend() {
     return 1
 }
 
-# Start frontend
 start_frontend() {
     echo -e "${GREEN}Starting Frontend...${NC}"
     
-    # Kill existing process on port 5173
     kill_port 5173
     
     cd "$FRONTEND_DIR"
     
-    # Check if node_modules exists
     if [ ! -d "node_modules" ]; then
         echo -e "${YELLOW}node_modules not found, running npm install...${NC}"
         npm install
     fi
     
-    # Clean vite cache if it has permission issues
     if [ -d "node_modules/.vite" ]; then
         rm -rf node_modules/.vite 2>/dev/null || {
             echo -e "${YELLOW}Fixing vite cache permissions...${NC}"
@@ -93,10 +77,8 @@ start_frontend() {
         }
     fi
     
-    # Start frontend
     nohup npm run dev > /tmp/iac-frontend.log 2>&1 &
     
-    # Wait for frontend to start
     echo "Waiting for frontend to start..."
     for i in {1..30}; do
         if curl -s -o /dev/null -w "%{http_code}" http://localhost:5173/ 2>/dev/null | grep -q "200"; then
@@ -111,7 +93,6 @@ start_frontend() {
     return 1
 }
 
-# Stop all services
 stop_all() {
     echo -e "${YELLOW}Stopping all services...${NC}"
     kill_port 8000
@@ -119,7 +100,6 @@ stop_all() {
     echo -e "${GREEN}✓ All services stopped${NC}"
 }
 
-# Show status
 status() {
     echo -e "${GREEN}Service Status:${NC}"
     
@@ -136,13 +116,11 @@ status() {
     fi
 }
 
-# Show logs
 logs() {
     echo -e "${GREEN}Showing logs (Ctrl+C to exit)...${NC}"
     tail -f /tmp/iac-backend.log /tmp/iac-frontend.log 2>/dev/null || true
 }
 
-# Main command handler
 case "${1:-all}" in
     backend)
         start_backend

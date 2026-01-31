@@ -1,12 +1,3 @@
-#!/usr/bin/env python3
-"""
-Algorithm 1: YAML Parser and Graph Constructor
-Academic Implementation for IaC Threat Modeling Scanner
-
-This algorithm converts Infrastructure-as-Code (IaC) files into analyzable 
-graph structures using NetworkX, enabling systematic security analysis through
-graph-based vulnerability detection.
-"""
 
 import yaml
 import networkx as nx
@@ -35,7 +26,7 @@ IMAGES_PATH = Path("/home/israel/Desktop/ai assigment/iac-threat-scanner/ai-mode
 
 @dataclass
 class ParsedIaC:
-    """Represents a parsed IaC file with metadata."""
+    
     filename: str
     source: str  # vulnerable, secure, testcase
     file_type: str  # docker-compose, kubernetes
@@ -48,7 +39,7 @@ class ParsedIaC:
 
 @dataclass
 class SecurityGraph:
-    """Container for the constructed security graph."""
+   
     filename: str
     source: str
     graph: nx.DiGraph
@@ -93,15 +84,7 @@ class SecurityGraph:
 
 
 class YAMLParserGraphConstructor:
-    """
-    Algorithm 1: Converts IaC YAML files into security-analyzable graph structures.
-    
-    Processes datasets from:
-    - datasets/vulnerable/ (Vulhub): Vulnerable configurations for threat detection training
-    - datasets/secure/ (Awesome Compose): Secure configurations for control group
-    - datasets/testcases/: Labeled test cases (WebGoat, DVWA, Juice Shop)
-    """
-    
+ 
     # Sensitive keywords for data classification
     SENSITIVE_KEYWORDS = {
         "high": ["payment", "credit", "card", "ssn", "pii", "password", "secret", "private_key"],
@@ -144,7 +127,7 @@ class YAMLParserGraphConstructor:
         )
     
     def extract_service_attributes(self, service_name: str, config: Dict) -> Dict[str, Any]:
-        """Extract security-relevant attributes from service configuration."""
+      
         if config is None:
             config = {}
         
@@ -182,7 +165,7 @@ class YAMLParserGraphConstructor:
         }
     
     def _parse_ports(self, ports: List) -> List[str]:
-        """Normalize port configurations to string format."""
+        
         result = []
         for port in ports:
             if isinstance(port, str):
@@ -197,7 +180,7 @@ class YAMLParserGraphConstructor:
         return result
     
     def _determine_exposure(self, ports: List[str]) -> Tuple[bool, str]:
-        """Determine network exposure level from port bindings."""
+       
         if not ports:
             return False, "none"
         
@@ -218,7 +201,7 @@ class YAMLParserGraphConstructor:
         return False, "internal"
     
     def _parse_environment(self, env: Any) -> Dict[str, str]:
-        """Normalize environment variables to dictionary."""
+       
         if isinstance(env, dict):
             return env
         elif isinstance(env, list):
@@ -233,7 +216,7 @@ class YAMLParserGraphConstructor:
         return {}
     
     def _determine_sensitivity(self, name: str, image: str, ports: List[str]) -> str:
-        """Classify data sensitivity based on service characteristics."""
+      
         text = f"{name} {image}".lower()
         
         # Check keywords
@@ -403,7 +386,7 @@ class YAMLParserGraphConstructor:
             self.process_file(yaml_file, source)
     
     def visualize_graph(self, graph: SecurityGraph, output_path: Path):
-        """Generate visualization of security graph."""
+       
         plt.figure(figsize=(12, 8))
         
         # Get positions using spring layout
@@ -451,7 +434,7 @@ class YAMLParserGraphConstructor:
         plt.close()
     
     def generate_summary_visualizations(self):
-        """Generate dataset summary visualizations."""
+  
         # Statistics by dataset source
         fig, axes = plt.subplots(2, 2, figsize=(14, 10))
         fig.suptitle('Algorithm 1: Dataset Analysis Summary', fontsize=16, fontweight='bold')
@@ -508,14 +491,7 @@ class YAMLParserGraphConstructor:
 
 
 def train_algorithm1():
-    """
-    Train Algorithm 1 by processing all datasets.
-    
-    Datasets used:
-    - Vulhub (vulnerable): For extracting vulnerable patterns
-    - Awesome Compose (secure): For control group comparison
-    - Test cases: For validation
-    """
+
     print("Algorithm 1: YAML Parser and Graph Constructor")
     print("=" * 60)
     
@@ -586,7 +562,7 @@ def train_algorithm1():
 
 
 def main():
-    """Main entry point for training Algorithm 1."""
+    
     return train_algorithm1()
 
 

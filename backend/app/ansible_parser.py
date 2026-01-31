@@ -1,7 +1,4 @@
-"""
-Ansible Playbook Parser
-Parses .yml playbook files for security analysis
-"""
+
 from typing import Dict, List, Any, Optional
 import yaml
 from dataclasses import dataclass, field
@@ -9,7 +6,7 @@ from dataclasses import dataclass, field
 
 @dataclass
 class AnsibleTask:
-    """Represents an Ansible task"""
+   
     name: str
     module: str  # shell, command, copy, template, etc.
     args: Dict[str, Any]
@@ -20,7 +17,7 @@ class AnsibleTask:
 
 @dataclass
 class AnsiblePlay:
-    """Represents a play in a playbook"""
+    
     name: str
     hosts: str
     become: bool
@@ -30,17 +27,14 @@ class AnsiblePlay:
 
 @dataclass
 class ParsedAnsible:
-    """Parsed Ansible playbook"""
+    
     plays: List[AnsiblePlay] = field(default_factory=list)
     raw_content: str = ""
     file_type: str = "playbook"  # playbook, role, inventory
 
 
 class AnsibleParser:
-    """
-    Parser for Ansible playbooks, roles, and inventories
-    """
-    
+   
     # High-risk modules that need extra scrutiny
     RISKY_MODULES = [
         'shell',
@@ -74,16 +68,7 @@ class AnsibleParser:
         self.findings: List[Dict] = []
     
     def parse(self, content: str, filename: str = "playbook.yml") -> ParsedAnsible:
-        """
-        Parse Ansible playbook
-        
-        Args:
-            content: The playbook YAML content
-            filename: Name of the file
-            
-        Returns:
-            ParsedAnsible object with extracted plays and tasks
-        """
+       
         parsed = ParsedAnsible()
         parsed.raw_content = content
         
@@ -128,7 +113,7 @@ class AnsibleParser:
         return parsed
     
     def _parse_play(self, data: Dict, play_id: int) -> AnsiblePlay:
-        """Parse a single play"""
+        
         play = AnsiblePlay(
             name=data.get('name', f'Play {play_id + 1}'),
             hosts=data.get('hosts', 'all'),
@@ -191,9 +176,7 @@ class AnsibleParser:
         return tasks
     
     def analyze_security(self, parsed: ParsedAnsible) -> List[Dict]:
-        """
-        Analyze parsed Ansible for security issues
-        """
+        
         findings = []
         
         for play in parsed.plays:
@@ -217,7 +200,7 @@ class AnsibleParser:
         return findings
     
     def _analyze_task(self, task: AnsibleTask, play: AnsiblePlay) -> List[Dict]:
-        """Analyze a single task for security issues"""
+    
         findings = []
         
         # Check for risky modules
@@ -247,7 +230,7 @@ class AnsibleParser:
         return findings
     
     def _analyze_risky_module(self, task: AnsibleTask, play: AnsiblePlay) -> List[Dict]:
-        """Analyze shell/command/raw modules"""
+
         findings = []
         
         # Get the command being executed
@@ -303,7 +286,7 @@ class AnsibleParser:
         return findings
     
     def _analyze_sensitive_module(self, task: AnsibleTask, play: AnsiblePlay) -> List[Dict]:
-        """Analyze copy, template, get_url modules"""
+        
         findings = []
         
         # Check for get_url without checksum
@@ -352,7 +335,7 @@ class AnsibleParser:
         return findings
     
     def _check_hardcoded_secrets(self, task: AnsibleTask, play: AnsiblePlay) -> List[Dict]:
-        """Check for hardcoded passwords and secrets"""
+        
         findings = []
         
         # Convert args to string for searching

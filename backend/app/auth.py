@@ -1,6 +1,4 @@
-"""
-Authentication endpoints
-"""
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
@@ -13,7 +11,6 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
 security = HTTPBearer()
 
 
-# Request/Response models
 class UserRegister(BaseModel):
     username: str
     email: EmailStr
@@ -59,12 +56,10 @@ class UserResponse(BaseModel):
         from_attributes = True
 
 
-# Helper functions
 def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(security),
     db: Session = Depends(get_db)
 ) -> User:
-    """Get current user from JWT token"""
     token = credentials.credentials
     payload = User.verify_token(token)
     
@@ -85,11 +80,8 @@ def get_current_user(
     return user
 
 
-# Endpoints
 @router.post("/register", response_model=TokenResponse)
 def register(user_data: UserRegister, db: Session = Depends(get_db)):
-    """Register a new user"""
-    # Check if username exists
     existing_user = db.query(User).filter(
         (User.username == user_data.username) | (User.email == user_data.email)
     ).first()
@@ -100,14 +92,12 @@ def register(user_data: UserRegister, db: Session = Depends(get_db)):
             detail="Username or email already registered"
         )
     
-    # Validate password length
     if len(user_data.password) < 6:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Password must be at least 6 characters"
         )
     
-    # Create new user
     new_user = User(
         username=user_data.username,
         email=user_data.email,
@@ -118,7 +108,6 @@ def register(user_data: UserRegister, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(new_user)
     
-    # Generate token
     token = new_user.generate_token()
     
     return {
@@ -135,8 +124,7 @@ def register(user_data: UserRegister, db: Session = Depends(get_db)):
 
 @router.post("/login", response_model=TokenResponse)
 def login(user_data: UserLogin, db: Session = Depends(get_db)):
-    """Login user and return JWT token"""
-    # Find user by username
+   
     user = db.query(User).filter(User.username == user_data.username).first()
     
     if not user or not user.verify_password(user_data.password):
@@ -151,12 +139,10 @@ def login(user_data: UserLogin, db: Session = Depends(get_db)):
             detail="User account is disabled"
         )
     
-    # Update last login
     from datetime import datetime
     user.last_login = datetime.utcnow()
     db.commit()
     
-    # Generate token
     token = user.generate_token()
     
     return {
@@ -173,7 +159,6 @@ def login(user_data: UserLogin, db: Session = Depends(get_db)):
 
 @router.get("/me", response_model=UserResponse)
 def get_me(current_user: User = Depends(get_current_user)):
-    """Get current user info"""
     return {
         "id": current_user.id,
         "username": current_user.username,
@@ -185,5 +170,5 @@ def get_me(current_user: User = Depends(get_current_user)):
 
 @router.post("/logout")
 def logout(current_user: User = Depends(get_current_user)):
-    """Logout user (token invalidation would require token blacklist in production)"""
+    
     return {"message": "Logged out successfully"}
